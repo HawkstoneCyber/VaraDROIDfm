@@ -143,6 +143,37 @@ and PulseAudio back to the DigiRig and radio.
 
 ------------------------------------------------------------------------
 
+## Bluetooth Receive Monitoring
+
+Bluetooth receive-audio monitoring has been added without changing the primary VARA FM audio path.
+
+The DigiRig USB audio bridge now provides an optional monitor output in parallel with the receive audio sent to VARA FM:
+
+Radio
+  ↓
+DigiRig
+  ↓
+USB Audio Bridge
+  ├── Receive audio → PulseAudio → Wine → VARA FM
+  └── Monitor audio → Android AAudio → Bluetooth
+
+The monitor path is independent of VARA FM. If Bluetooth is unavailable or disconnects, VARA FM and the DigiRig USB audio bridge continue operating normally.
+
+The USB bridge can automatically reacquire the monitor audio reader when Bluetooth becomes available again. This allows Bluetooth to connect after VARA FM is already running, disconnect during operation, and reconnect without restarting VARA FM or the DigiRig audio bridge.
+
+A vmon command provides manual monitor control:
+
+vmon status
+vmon start
+vmon stop
+vmon restart
+
+Bluetooth device selection is detected dynamically because Android audio device identifiers can change between connections. The monitor also verifies that the selected Android audio route is Bluetooth before starting.
+
+A separate vmon-watch service has also been validated for automatic Bluetooth hot-connect. It can detect a Bluetooth connection after VARA FM is already running and start the monitor automatically.
+
+------------------------------------------------------------------------
+
 ## PTT Control
 
 PTT is controlled through the DigiRig's CP210x USB serial interface.
@@ -248,21 +279,34 @@ order.
 
 The startup system manages:
 
-1.  **Termux:X11 and Openbox**
-2.  **Runtime directories and FIFOs**
-3.  **PulseAudio**
-4.  **DigiRig audio sources and sinks**
-5.  **PulseAudio TCP transport**
-6.  **Wine and VARA FM**
-7.  **DigiRig USB audio acquisition**
-8.  **COM1 / PTY mapping**
-9.  **RTS / PTT monitoring**
+1. **Termux:X11 and Openbox**
+2. **Runtime directories and named pipes**
+3. **PulseAudio**
+4. **DigiRig audio sources and sinks**
+5. **PulseAudio TCP transport**
+6. **Wine and VARA FM**
+7. **DigiRig USB audio acquisition**
+8. **COM1 / pseudo-terminal mapping**
+9. **Request to Send / Push-to-Talk monitoring**
+10. **Optional Bluetooth receive-audio monitoring**
 
 The project includes automated startup and shutdown procedures rather
 than requiring every component to be launched manually.
 
 Health checks are used to detect partially initialized environments
 before radio operation begins.
+
+### Runtime Commands
+
+The current runtime provides several permanent management commands:
+
+``` text
+vup        Start and validate the VARA FM environment
+vcs        Perform a controlled shutdown
+vmon       Start, stop, restart, or inspect Bluetooth monitoring
+vmon-watch Monitor for Bluetooth availability
+eAd        Create a known-good recovery checkpoint
+```
 
 ------------------------------------------------------------------------
 
@@ -327,6 +371,10 @@ are preserved.
 
 This makes regression testing possible when Android, Termux, Wine,
 Box64, USB handling, or startup automation changes.
+
+```markdown
+A permanent `eAd` checkpoint command now automates this process. It records the active runtime scripts and components, creates file hashes and a configuration manifest, verifies the resulting archive, and stores the known-good package for later recovery or regression testing.
+```
 
 ------------------------------------------------------------------------
 
@@ -548,8 +596,16 @@ operation on Android, including:
 -   [x] Box64/WowBox64 DynaRec isolation and SAFEFLAGS=2 production fix
 -   [x] Automated startup and diagnostics
 -   [x] Known-good recovery checkpoints
+-   [x] Bluetooth receive-audio monitoring
+-   [x] Bluetooth disconnect isolation from VARA FM
+-   [x] Bluetooth reconnect and late audio-reader reacquisition
+-   [x] Automatic Bluetooth hot-connect monitoring
+-   [x] Detached managed-service launch of VARA FM
+-   [x] Automated known-good checkpoint creation
 
-The full production path has now been demonstrated with **successful WoAD message transmission and reception over RF**. Development can therefore focus on reliability, packaging, startup simplification, and regression testing rather than basic feasibility.
+The full production path has now been demonstrated with successful WoAD message transmission and reception over radio frequency, automated startup and shutdown, DigiRig audio and Push-to-Talk control, and optional Bluetooth receive monitoring.
+
+Current development is focused on Android/Termux lifecycle reliability, packaging, startup simplification, and regression testing rather than basic feasibility. In particular, some Termux graphical-session lifecycle failures remain under investigation. The independently managed DigiRig and Bluetooth monitor paths have continued operating during these failures, helping isolate the remaining issue to the graphical Wine/VARA FM runtime rather than the radio audio bridge.
 
 ------------------------------------------------------------------------
 
