@@ -149,6 +149,7 @@ Bluetooth receive-audio monitoring has been added without changing the primary V
 
 The DigiRig USB audio bridge now provides an optional monitor output in parallel with the receive audio sent to VARA FM:
 
+``` text
 Radio
   ↓
 DigiRig
@@ -156,7 +157,7 @@ DigiRig
 USB Audio Bridge
   ├── Receive audio → PulseAudio → Wine → VARA FM
   └── Monitor audio → Android AAudio → Bluetooth
-
+```
 The monitor path is independent of VARA FM. If Bluetooth is unavailable or disconnects, VARA FM and the DigiRig USB audio bridge continue operating normally.
 
 The USB bridge can automatically reacquire the monitor audio reader when Bluetooth becomes available again. This allows Bluetooth to connect after VARA FM is already running, disconnect during operation, and reconnect without restarting VARA FM or the DigiRig audio bridge.
