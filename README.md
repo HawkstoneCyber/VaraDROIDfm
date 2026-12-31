@@ -1,11 +1,11 @@
 # VARA FM on Android (codename VARAdroidFM)
 Run VARA FM under Wine on Android/Termux with DigiRig USB audio and PTT, providing automated startup, diagnostics, recovery, and WoAD/VARA TCP integration. (staging and configuration files forthcoming)
 
-<img width="377" alt="VARAdroidFM running VARA FM on Android" src="VARAdroidFM-20260824_1840_05.png" />
+<img width="377" alt="VARAdroidFM running VARA FM on Android" src="VaraDROIDfm-20260824_1840_05.png" />
 
 ## Demonstration
 
-[Watch the VARAdroidFM / WoAD demonstration](VARAdroidFM-20260824_1840_05.mp4)
+[Watch the VARAdroidFM / WoAD demonstration](VaraDROIDfm-20260824_1840_05.mp4)
 
 The demonstrated production configuration successfully provides **full bidirectional Winlink messaging using the WoAD client over VARA FM**, including DigiRig USB audio, RTS/PTT, RF connection establishment, message transmission, and message reception.
 
